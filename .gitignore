@@ -1,0 +1,16 @@
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# local server/runtime
+*.log
+.env
+.env.*
+
+# dependencies/builds if this static site is later converted to a framework app
+node_modules/
+dist/
+build/
+.cache/

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Personal Hermes 작업실</title>
+    <meta
+      name="description"
+      content="Personal Hermes 작업실: 프로젝트 전체 진행상황과 시나리오 작성실을 한 화면에서 관리하는 정적 웹앱"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="작업실 탐색">
+        <a class="brand" href="#dashboard" data-page-link="dashboard" aria-label="작업실 홈으로 이동">
+          <span>Personal Hermes</span>
+          <strong>작업실</strong>
+        </a>
+
+        <nav class="primary-nav" aria-label="주요 메뉴">
+          <button class="nav-button" type="button" data-page-link="scenario">시나리오</button>
+          <button class="nav-button is-active" type="button" data-page-link="dashboard">전체 상황</button>
+          <button class="nav-button" type="button" data-open-panel="kanban">칸반</button>
+        </nav>
+
+        <div class="side-section">
+          <p class="side-label">프로젝트</p>
+          <button class="project-jump" type="button" data-project="영화 뉴스 자동화">
+            <strong>영화 뉴스 자동화</strong>
+            <span>발송/발행 게이트 정리</span>
+          </button>
+          <button class="project-jump" type="button" data-project="Upbit 자동투자">
+            <strong>Upbit 자동투자</strong>
+            <span>로컬 전환 검증</span>
+          </button>
+          <button class="project-jump" type="button" data-project="KOBIS 시장 분석">
+            <strong>KOBIS 시장 분석</strong>
+            <span>데이터 연동 보강</span>
+          </button>
+          <button class="project-jump" type="button" data-project="클로만난사이 SNS">
+            <strong>클로만난사이 SNS</strong>
+            <span>개인 UI 확장</span>
+          </button>
+          <button class="project-jump" type="button" data-project="주식 리서치">
+            <strong>주식 리서치</strong>
+            <span>리서치 품질 안정화</span>
+          </button>
+          <button class="project-jump" type="button" data-project="웹 실험실">
+            <strong>웹 실험실</strong>
+            <span>테스트 확인 대기</span>
+          </button>
+          <button class="project-jump" type="button" data-page-link="scenario" data-project="시나리오 작성실">
+            <strong>시나리오 작성실</strong>
+            <span>PC+Tailscale 운영</span>
+          </button>
+        </div>
+
+        <div class="side-section side-section--bottom">
+          <p class="side-label">연동</p>
+          <button class="project-jump" type="button" data-project="Obsidian"><strong>Obsidian</strong></button>
+          <button class="project-jump" type="button" data-open-panel="dialogue"><strong>대화</strong></button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="pageEyebrow">Dashboard</p>
+            <h1 id="pageTitle">전체 진행상황</h1>
+            <p class="page-subtitle" id="pageSubtitle">진행 중인 프로젝트를 한 화면에서 확인합니다.</p>
+          </div>
+          <button class="ghost-button" type="button" id="refreshButton">새로고침</button>
+        </header>
+
+        <section class="page is-active" id="dashboardPage" data-page="dashboard" aria-labelledby="dashboardTitle">
+          <h2 class="sr-only" id="dashboardTitle">전체 진행상황</h2>
+
+          <article class="graph-card surface-card">
+            <div class="graph-copy">
+              <p class="eyebrow">Project graph</p>
+              <h3>진행 프로젝트 관계망</h3>
+              <p>
+                Obsidian 그래프처럼 프로젝트와 공통 자원을 한눈에 봅니다.
+                노드를 누르면 프로젝트 카드로 이동합니다.
+              </p>
+              <div class="graph-status" id="graphStatus" aria-live="polite">
+                중심 노드: 작업실 · 7개 활성 프로젝트
+              </div>
+            </div>
+            <div class="graph-stage" aria-label="프로젝트 관계망">
+              <svg id="projectGraph" viewBox="0 0 860 310" role="img" aria-labelledby="graphTitle graphDesc">
+                <title id="graphTitle">프로젝트 관계망</title>
+                <desc id="graphDesc">작업실을 중심으로 Hermes, Obsidian, OneDrive, 시나리오 작성실과 프로젝트 노드가 연결된 그래프</desc>
+              </svg>
+            </div>
+          </article>
+
+          <section class="metric-grid" aria-label="작업실 지표">
+            <article class="metric-card surface-card">
+              <span>활성 프로젝트</span>
+              <strong id="activeCount">7/7</strong>
+            </article>
+            <article class="metric-card surface-card">
+              <span>평균 진행률</span>
+              <strong id="averageProgress">59%</strong>
+            </article>
+            <article class="metric-card surface-card">
+              <span>주의 항목</span>
+              <strong id="warningCount">2</strong>
+            </article>
+          </section>
+
+          <section class="project-section" aria-labelledby="projectSummaryTitle">
+            <div class="section-heading">
+              <h2 id="projectSummaryTitle">프로젝트 요약</h2>
+              <p id="lastRefreshed">마지막 갱신: 방금 전</p>
+            </div>
+            <div class="project-grid" id="projectGrid"></div>
+          </section>
+        </section>
+
+        <section class="page" id="scenarioPage" data-page="scenario" aria-labelledby="scenarioTitle">
+          <h2 class="sr-only" id="scenarioTitle">시나리오 작성실</h2>
+
+          <article class="scenario-hero surface-card">
+            <div>
+              <p class="eyebrow">Scenario studio</p>
+              <h3>글쓰기 작업실</h3>
+              <p>
+                오늘 들어오면 바로 쓰는 곳입니다. 현재 <strong id="scenarioProgressInline">64%</strong> 진행,
+                <strong id="scenarioRecordInline">0개 기록</strong>이 쌓였습니다.
+              </p>
+            </div>
+            <button class="hero-cta" type="button" id="openWritingButton">오늘 글쓰기 열기</button>
+          </article>
+
+          <section class="action-strip" aria-label="오늘의 작업">
+            <button class="action-card action-card--dark" type="button" id="todayFocusCard">
+              <span>오늘 쓸 곳</span>
+              <strong>오늘 글쓰기 열기</strong>
+              <small>초고를 먼저 쓰고, AI 검토는 그다음에 받습니다.</small>
+            </button>
+            <article class="action-card action-card--mint">
+              <span>밖에서 열 때</span>
+              <strong>AWS 백업 페이지</strong>
+              <small>Tailscale이 안 되는 기기에서 확인하는 외부 접속 성공입니다.</small>
+            </article>
+            <button class="action-card" type="button" data-page-link="dashboard">
+              <span>전체 흐름</span>
+              <strong>프로젝트 상태 보기</strong>
+              <small>작업 로그, 다음 단계, 주의 항목을 관리합니다.</small>
+            </button>
+          </section>
+
+          <article class="flow-card surface-card">
+            <div class="section-heading section-heading--inside">
+              <div>
+                <p class="eyebrow">전체 진행상황</p>
+                <h3><span id="scenarioProgressTitle">64%</span> 진행 · <span id="scenarioRecordTitle">0개 기록</span></h3>
+              </div>
+              <button class="pill-button" type="button" data-page-link="dashboard">전 단계</button>
+            </div>
+            <div class="flow-grid" id="flowGrid"></div>
+          </article>
+
+          <section class="scenario-columns">
+            <article class="surface-card previous-summary">
+              <h3>이전 작성 요약</h3>
+              <p id="previousSummaryText">
+                현재 시나리오 작성실은 PC+Tailscale 운영 기준으로 정리되어 있고,
+                오늘 쓰기 화면은 문장→형상→질문 흐름으로 개선 중입니다.
+              </p>
+              <div class="summary-divider"></div>
+              <p class="muted" id="lastSentenceLine">아직 직전에 쓴 문장이 없습니다. 오늘 첫 문장을 남겨보세요.</p>
+              <p class="muted"><strong id="scenarioRecordMeta">0개 기록 · 갱신 대기</strong></p>
+            </article>
+            <aside class="next-question" aria-label="다음 질문">
+              <span>다음 질문</span>
+              <strong>오늘 딱 한 문장만 쓴다면 어떤 장면의 변화로 시작할 수 있나요?</strong>
+            </aside>
+          </section>
+
+          <article class="writing-panel surface-card" id="writingPanel">
+            <div class="writing-head">
+              <div>
+                <p class="eyebrow">오늘의 한 줄</p>
+                <h3>오늘 남길 문장</h3>
+              </div>
+              <span class="save-state" id="saveState" aria-live="polite">저장 대기</span>
+            </div>
+            <label class="sr-only" for="sentenceInput">오늘 남길 문장</label>
+            <textarea
+              id="sentenceInput"
+              rows="5"
+              maxlength="320"
+              placeholder="예: 주인공은 아무도 없는 복도에서 자기 이름이 지워진 출입증을 발견한다."
+            ></textarea>
+            <div class="writing-actions">
+              <p><span id="charCount">0</span>/320 · 먼저 쓰고, 그 다음에 검토합니다.</p>
+              <button class="primary-button" type="button" id="saveSentenceButton">문장 저장</button>
+            </div>
+          </article>
+
+          <article class="shape-panel surface-card">
+            <div>
+              <p class="eyebrow">Sentence → shape → question</p>
+              <h3>문장을 이미지로 사유하기</h3>
+              <p>
+                저장된 문장은 곧바로 정답으로 평가하지 않고, 어떤 시각적 형태로 다음 장면을 열 수 있는지 표시합니다.
+              </p>
+            </div>
+            <div class="shape-grammar" aria-label="문장 형상 문법">
+              <span class="shape-token triangle">수렴 삼각형</span>
+              <span class="shape-token cone">깊이/기억 원뿔</span>
+              <span class="shape-token rail">흐름 레일</span>
+              <span class="shape-token collision">충돌/컷</span>
+              <span class="shape-token echo">반복 이미지</span>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
